@@ -7,19 +7,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+    
     - uses: actions/setup-java@v4
       with:
         java-version: '17'
         distribution: 'temurin'
+        
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v3
+      
     - uses: gradle/actions/setup-gradle@v3
+    
     - name: Download OpenCV
       run: |
         wget https://github.com/nihui/opencv-mobile/releases/download/v25/opencv-mobile-4.8.0-android.zip
         unzip opencv-mobile-4.8.0-android.zip
-        mkdir -p app/src/main/cpp
-        mv opencv-mobile-4.8.0-android/sdk/native/jni app/src/main/cpp/opencv
+        mkdir -p app/src/main/cpp/opencv/sdk/native
+        mv opencv-mobile-4.8.0-android/sdk/native/jni app/src/main/cpp/opencv/sdk/native/jni
+        
     - name: Build APK
-      run: gradle assembleDebug
+      run: gradle assembleDebug --stacktrace
+      
     - uses: actions/upload-artifact@v4
       with:
         name: DeltaVision_APK
